@@ -142,12 +142,10 @@ public class CreateExcelService {
       e.applyTd(
           Cell.of(
               5,
-              1,
+              2,
               "* UCI 코드는 본 메일에 첨부된 트랙리스트 참조\n" + "**발매 시간 전 모든 앨범 DB 정보 및 음원 유출에 각별히 유의해 주시기 바랍니다.",
               CustomStyle.wrapText()));
       e.applyTd(Cell.of(5, 1, "4. 첨부 파일 참조하시어 저작권자 정보 반영 요청 드리며, 크레딧 표기는 트랙리스트 순서대로 노출 요청 드립니다."));
-
-      e.applyTd(Cell.of(5, 1, null));
       e.applyTd(Cell.of(5, 1, "5. 장르 '인디' 추가 반영 부탁드립니다.")); // indieMusicYn == Y 인 경우
 
       for (int i = 0; i < 6; i++) {
@@ -156,12 +154,11 @@ public class CreateExcelService {
 
       // Dreamus 담당자 안내
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Dreamus 담당자 안내"));
-      e.applyTd(Cell.of(1, 1, "공지/자료", CustomStyle.style1()));
+      e.applyTd(Cell.of(1, 2, "공지/자료", CustomStyle.style1()));
       e.applyTd(Cell.of(2, 1, null));
       e.applyTd(Cell.of(4, 1, null));
       e.applyTd(Cell.of(3, 1, null));
 
-      e.applyTd(Cell.of(1, 1, "프로모션", CustomStyle.style1()));
       e.applyTd(Cell.of(2, 1, null));
       e.applyTd(Cell.of(4, 1, null));
       e.applyTd(Cell.of(3, 1, null));

@@ -1,5 +1,6 @@
 package me.jiniworld.fastexcel.service;
 
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
 import me.jiniworld.fastexcel.domain.Cell;
@@ -15,11 +16,11 @@ public class ExcelTable {
   private final int columnWidth;
   private final boolean autoLineWrap; //  자동 row 바꿈 (지정한 col 수를 채웠을 경우 다음 row로 자동 이동)
   private final Map<Integer, Double> rowHeights = new HashMap<>(); // row 별 지정된 높이
+  private final Map<Integer, BitSet> occupied = new HashMap<>(); // row 별 이미 채워진 col (row 병합 셀 처리용)
   private int top;
   private int left;
   private int bottom;
   private int right;
-  private Cell tempCell; // autoLine() 에서 활용하기 위해 임시 저장하는 값
 
   public ExcelTable(Worksheet ws, int totalColSize, int columWidth, boolean autoLineWrap) {
     this.ws = ws;
@@ -100,7 +101,7 @@ public class ExcelTable {
   }
 
   private StyleSetter commonStyleSetter(Cell cell) {
-    tempCell = cell;
+    skipOccupied();
     bottom = top + cell.rowSize() - 1;
     right = left + cell.colSize() - 1;
     var result =
@@ -117,6 +118,7 @@ public class ExcelTable {
     } else {
       ws.value(top, left, cell.value());
     }
+    markOccupied();
     // top/left 가 다음 셀 위치로 이동하기 전에 스타일(행 높이, 하이퍼링크 등)을 적용
     applyStyle(cell, result);
 
@@ -127,10 +129,27 @@ public class ExcelTable {
     return result;
   }
 
+  /** 다음 row 로 이동 (위쪽 row 에서 병합되어 내려온 col 은 다음 셀 배치 시 건너뜀) */
   public void lineWrap() {
-    top += this.tempCell.rowSize();
+    top++;
     left = 0;
     bottom = top;
     right = 0;
+  }
+
+  /** 현재 위치가 위쪽 row 의 병합 셀로 이미 채워져 있으면 비어있는 위치까지 이동 */
+  private void skipOccupied() {
+    while (occupied.getOrDefault(top, new BitSet()).get(left)) {
+      left++;
+      if (left >= totalColSize) {
+        lineWrap();
+      }
+    }
+  }
+
+  private void markOccupied() {
+    for (int row = top; row <= bottom; row++) {
+      occupied.computeIfAbsent(row, k -> new BitSet()).set(left, right + 1);
+    }
   }
 }
