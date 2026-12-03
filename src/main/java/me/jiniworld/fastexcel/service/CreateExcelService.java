@@ -4,10 +4,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import me.jiniworld.fastexcel.common.ExcelCreateException;
-import me.jiniworld.fastexcel.domain.Cell;
-import me.jiniworld.fastexcel.domain.Content;
-import me.jiniworld.fastexcel.domain.CustomStyle;
-import me.jiniworld.fastexcel.domain.Title;
+import me.jiniworld.fastexcel.domain.*;
 import org.dhatim.fastexcel.*;
 import org.springframework.stereotype.Service;
 
@@ -23,47 +20,47 @@ public class CreateExcelService {
       final int TOTAL_COL_SIZE = 10;
 
       ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 12, true);
-      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Title", CustomStyle.style6(18)));
+      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Dreamus Release Letter", CustomStyle.style6(18)));
 
       e.applyTh(Cell.of(1, 1, title.title1()));
       e.applyTd(Cell.of(4, 1, content.data1()));
       e.applyTh(Cell.of(1, 1, title.title2()));
       e.applyTd(Cell.of(3, 1, content.data2()));
-      e.applyTd(Cell.of(1, 1, content.data2()));
+      e.applyTd(Cell.of(1, 1, content.data3()));
 
       e.applyTh(Cell.of(1, 1, title.title3()));
-      e.applyTd(Cell.of(9, 1, content.data3()));
-
-      e.applyTh(Cell.of(1, 1, title.title4()));
       e.applyTd(Cell.of(9, 1, content.data4()));
 
+      e.applyTh(Cell.of(1, 1, title.title4()));
+      e.applyTd(Cell.of(9, 1, content.data5()));
+
       e.applyTh(Cell.of(1, 1, title.title5()));
-      e.applyTd(Cell.of(4, 1, content.data5()));
-      e.applyTh(Cell.of(1, 1, title.title6()));
       e.applyTd(Cell.of(4, 1, content.data6()));
+      e.applyTh(Cell.of(1, 1, title.title6()));
+      e.applyTd(Cell.of(4, 1, content.data7()));
 
       e.applyTh(Cell.of(1, 1, title.title7()));
-      e.applyTd(Cell.of(4, 1, content.data7()));
+      e.applyTd(Cell.of(4, 1, content.data8()));
       e.applyTh(Cell.of(1, 1, title.title8()));
-      e.applyTd(Cell.of(3, 1, content.data8()));
-      e.applyTd(Cell.of(1, 1, content.data8()));
+      e.applyTd(Cell.of(3, 1, content.data9()));
+      e.applyTd(Cell.of(1, 1, content.data9()));
 
       e.applyTh(Cell.of(1, 1, title.title9()));
-      e.applyTd(Cell.of(4, 1, content.data9()));
-      e.applyTh(Cell.of(1, 1, title.title10()));
       e.applyTd(Cell.of(4, 1, content.data10()));
+      e.applyTh(Cell.of(1, 1, title.title10()));
+      e.applyTd(Cell.of(4, 1, content.data11()));
 
       e.applyTh(Cell.of(1, 1, title.title11()));
-      e.applyTd(Cell.of(4, 1, content.data11()));
+      e.applyTd(Cell.of(4, 1, content.data12()));
       e.applyTh(Cell.of(1, 1, title.title12()));
-      e.applyTd(Cell.of(2, 1, content.data12()));
+      e.applyTd(Cell.of(2, 1, content.data13()));
       e.applyTh(Cell.of(1, 1, title.title13()));
-      e.applyTd(Cell.of(1, 1, content.data13()));
+      e.applyTd(Cell.of(1, 1, content.data14()));
 
       e.applyTh(Cell.of(1, 2, title.title14()));
-      e.applyTd(Cell.of(9, 2, content.data14()));
+      e.applyTd(Cell.of(9, 2, content.data15()));
 
-      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title15()));
+      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title16()));
       e.applyTh(Cell.of(1, 1, "Track", CustomStyle.style7()));
       e.applyTh(Cell.of(1, 1, "타이틀", CustomStyle.style7()));
       e.applyTh(Cell.of(3, 1, "곡명", CustomStyle.style7()));
@@ -96,12 +93,16 @@ public class CreateExcelService {
       e.applyTd(Cell.of(4, 1, content.data7()));
 
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title16()));
-      for (int i = 0; i < 8; i++) {
-        e.applyTd(Cell.of(5, 1, content.data16()));
-        e.applyTd(Cell.of(5, 1, content.data16()));
-      }
+      e.applyTd(Cell.of(5, 1, Notice.sample().notice1()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().request1()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().notice2()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().request2()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().notice3()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().request3()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().notice4()));
+      e.applyTd(Cell.of(5, 1, Notice.sample().request4()));
 
-      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title16()));
+      e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title17()));
 
       e.applyTd(Cell.of(1, 1, title.title19(), CustomStyle.style1()));
       e.applyTd(Cell.of(2, 1, null));
