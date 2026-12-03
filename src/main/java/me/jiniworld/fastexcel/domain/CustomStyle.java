@@ -11,7 +11,8 @@ public record CustomStyle(
     Integer fontSize,
     boolean isWrapText,
     boolean isBold,
-    boolean isLink) {
+    boolean isLink,
+    boolean noIndent) { // true 이면 들여쓰기 규칙에서 제외 (예: 법령 고지)
   public static final String DEFAULT_ALIGNMENT = "center";
   public static final int DEFAULT_FONT_SIZE = 10;
 
@@ -20,7 +21,6 @@ public record CustomStyle(
         CustomStyle.builder()
             .horizontalAlignment(DEFAULT_ALIGNMENT)
             .fillColor("002060")
-            .fontSize(DEFAULT_FONT_SIZE)
             .fontColor(Color.WHITE)
             .isBold(true)
             .build();
@@ -36,10 +36,11 @@ public record CustomStyle(
             customStyle.fillColor == null ? basicTitleStyle.fillColor : customStyle.fillColor)
         .fontColor(
             customStyle.fontColor == null ? basicTitleStyle.fontColor : customStyle.fontColor)
-        .fontSize(customStyle.fontSize == null ? basicTitleStyle.fontSize : customStyle.fontSize)
+        .fontSize(customStyle.fontSize)
         .isWrapText(customStyle.isWrapText())
         .isBold(customStyle.isBold())
         .isLink(customStyle.isLink())
+        .noIndent(customStyle.noIndent())
         .build();
   }
 
@@ -92,8 +93,14 @@ public record CustomStyle(
     return CustomStyle.builder().isWrapText(true).build();
   }
 
-  /** 자동 줄바꿈 */
+  /** 법령 고지 (회색 글씨 && 연한회색 배경 && 자동 줄바꿈 && 폰트 8 && 들여쓰기 제외) */
   public static CustomStyle footerStyle() {
-    return CustomStyle.builder().fontColor("808080").fillColor("f2f2f2").isWrapText(true).build();
+    return CustomStyle.builder()
+        .fontColor("808080")
+        .fillColor("f2f2f2")
+        .fontSize(8)
+        .isWrapText(true)
+        .noIndent(true)
+        .build();
   }
 }

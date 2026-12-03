@@ -20,11 +20,25 @@ public class CreateExcelService {
     List<Track> tracks = Track.samples();
     List<Video> videos = Video.samples();
     try (OutputStream os = new FileOutputStream("output1.xlsx");
-        Workbook workbook = createWorkbook(os);
+        Workbook workbook = createWorkbook(os, "Tahoma", 9);
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 10;
+      final double NOTICE_ROW_HEIGHT = 36;
 
-      ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 12, true);
+      ws.setZoom(85);
+      ExcelTable e =
+          new ExcelTable(
+              ws,
+              TOTAL_COL_SIZE,
+              true,
+              ExcelTable.Layout.builder()
+                  .columnWidth(ExcelTable.excelWidth(10.07))
+                  .marginColumnWidth(ExcelTable.excelWidth(1.07))
+                  .defaultRowHeight(18.0)
+                  .fontSize(9)
+                  .indentLeftAligned(true)
+                  .build());
+      e.rowHeight(42);
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Dreamus Release Letter", CustomStyle.style6(18)));
 
       // 앨범 정보
@@ -125,6 +139,7 @@ public class CreateExcelService {
 
       // 공지 및 요청 사항
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "공지 및 요청 사항"));
+      e.rowHeight(NOTICE_ROW_HEIGHT);
       e.applyTd(
           Cell.of(
               5,
@@ -133,12 +148,15 @@ public class CreateExcelService {
               CustomStyle.wrapText()));
       e.applyTd(Cell.of(5, 1, "1. 최신 앨범 WEB / APP 1면 노출 요청 드립니다.", CustomStyle.style8()));
 
+      e.rowHeight(NOTICE_ROW_HEIGHT);
       e.applyTd(Cell.of(5, 1, "* 발매 시간 엄수 요망"));
       e.applyTd(Cell.of(5, 1, getNoticeForTitleTracks(tracks)));
 
+      e.rowHeight(NOTICE_ROW_HEIGHT);
       e.applyTd(Cell.of(5, 1, "* 국내/해외 서비스 가능 || * 국내 서비스 한정 오픈"));
       e.applyTd(Cell.of(5, 1, "3. 발매 시간에 맞추어 전체 트랙의 실시간 가사 서비스 (싱크 적용) 잘 부탁 드립니다."));
 
+      e.rowHeight(NOTICE_ROW_HEIGHT);
       e.applyTd(
           Cell.of(
               5,
@@ -146,9 +164,12 @@ public class CreateExcelService {
               "* UCI 코드는 본 메일에 첨부된 트랙리스트 참조\n" + "**발매 시간 전 모든 앨범 DB 정보 및 음원 유출에 각별히 유의해 주시기 바랍니다.",
               CustomStyle.wrapText()));
       e.applyTd(Cell.of(5, 1, "4. 첨부 파일 참조하시어 저작권자 정보 반영 요청 드리며, 크레딧 표기는 트랙리스트 순서대로 노출 요청 드립니다."));
+      e.rowHeight(NOTICE_ROW_HEIGHT);
       e.applyTd(Cell.of(5, 1, "5. 장르 '인디' 추가 반영 부탁드립니다.")); // indieMusicYn == Y 인 경우
 
-      for (int i = 0; i < 6; i++) {
+      for (int i = 0; i < 3; i++) {
+        e.rowHeight(NOTICE_ROW_HEIGHT);
+        e.applyTd(Cell.of(5, 1, null));
         e.applyTd(Cell.of(5, 1, null));
       }
 
@@ -162,6 +183,7 @@ public class CreateExcelService {
       e.applyTd(Cell.of(2, 1, null));
       e.applyTd(Cell.of(4, 1, null));
       e.applyTd(Cell.of(3, 1, null));
+      e.rowHeight(49.5);
       e.applyTd(
           Cell.of(
               TOTAL_COL_SIZE,
@@ -197,6 +219,7 @@ public class CreateExcelService {
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 17;
 
+      ws.setZoom(85);
       ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 16, false);
       e.applyTd(
           Cell.of(
@@ -320,6 +343,7 @@ public class CreateExcelService {
         Workbook workbook = createWorkbook(os);
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 8;
+      ws.setZoom(85);
       ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 12, true);
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Title", CustomStyle.style6(18)));
 
@@ -387,8 +411,12 @@ public class CreateExcelService {
   }
 
   public Workbook createWorkbook(OutputStream os) {
+    return createWorkbook(os, "Malgun Gothic", 10);
+  }
+
+  public Workbook createWorkbook(OutputStream os, String fontName, double fontSize) {
     Workbook workbook = new Workbook(os, "fastexcel-example", "1.0");
-    workbook.setGlobalDefaultFont("Malgun Gothic", 10);
+    workbook.setGlobalDefaultFont(fontName, fontSize);
     return workbook;
   }
 }
