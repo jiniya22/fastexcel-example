@@ -37,6 +37,7 @@ public record CustomStyle(
         .fontColor(
             customStyle.fontColor == null ? basicTitleStyle.fontColor : customStyle.fontColor)
         .fontSize(customStyle.fontSize == null ? basicTitleStyle.fontSize : customStyle.fontSize)
+        .isWrapText(customStyle.isWrapText())
         .isBold(customStyle.isBold())
         .isLink(customStyle.isLink())
         .build();
@@ -89,5 +90,10 @@ public record CustomStyle(
   /** 자동 줄바꿈 */
   public static CustomStyle wrapText() {
     return CustomStyle.builder().isWrapText(true).build();
+  }
+
+  /** 자동 줄바꿈 */
+  public static CustomStyle footerStyle() {
+    return CustomStyle.builder().fontColor("808080").fillColor("f2f2f2").isWrapText(true).build();
   }
 }
