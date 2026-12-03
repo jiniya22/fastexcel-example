@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import me.jiniworld.fastexcel.common.ExcelCreateException;
 import me.jiniworld.fastexcel.domain.*;
@@ -32,8 +33,8 @@ public class CreateExcelService {
               TOTAL_COL_SIZE,
               true,
               ExcelTable.Layout.builder()
-                  .columnWidth(ExcelTable.excelWidth(10.07))
-                  .marginColumnWidth(ExcelTable.excelWidth(1.07))
+                  .columnWidth(ExcelTable.BaseFont.MALGUN_GOTHIC_10.width(10.07))
+                  .marginColumnWidth(ExcelTable.BaseFont.MALGUN_GOTHIC_10.width(1.07))
                   .defaultRowHeight(18.0)
                   .fontName("Tahoma")
                   .fontSize(9)
@@ -217,12 +218,41 @@ public class CreateExcelService {
     List<Track> tracks = Track.samples();
     List<Video> videos = Video.samples();
     try (OutputStream os = new FileOutputStream("output2.xlsx");
-        Workbook workbook = createWorkbook(os);
+        Workbook workbook = createWorkbook(os, ExcelTable.BaseFont.CALIBRI_11);
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 17;
+      final double ALBUM_ROW_HEIGHT = 25.5;
+      final ExcelTable.BaseFont baseFont = ExcelTable.BaseFont.CALIBRI_11;
 
       ws.setZoom(85);
-      ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 16, false);
+      ExcelTable e =
+          new ExcelTable(
+              ws,
+              TOTAL_COL_SIZE,
+              false,
+              ExcelTable.Layout.builder()
+                  .columnWidth(baseFont.width(15))
+                  .marginColumnWidth(baseFont.width(4.27))
+                  .columnWidths(
+                      Map.of(
+                          "F", baseFont.width(10),
+                          "G", baseFont.width(6),
+                          "H", baseFont.width(10),
+                          "I", baseFont.width(10),
+                          "K", baseFont.width(21),
+                          "L", baseFont.width(10),
+                          "O", baseFont.width(6),
+                          "P", baseFont.width(6),
+                          "Q", baseFont.width(10)))
+                  .defaultRowHeight(16.5)
+                  .fontName("Malgun Gothic")
+                  .fontSize(9)
+                  .indentLeftAligned(true)
+                  .build());
+      e.rowHeight(21); // 1번 행 (빈 행)
+      e.lineWrap();
+
+      e.rowHeight(21.75); // 타이틀 (문서 21.8 → 엑셀은 0.75pt(1px) 단위로 저장)
       e.applyTd(
           Cell.of(
               11,
@@ -232,51 +262,62 @@ public class CreateExcelService {
       e.lineWrap();
 
       // 앨범 정보
+      e.rowHeight(18);
       e.applyTh(Cell.of(11, 1, "앨범 정보"));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "아티스트명"));
-      e.applyTd(Cell.of(2, 1, content.data1()));
+      e.applyTd(Cell.of(2, 1, content.data1(), CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "기획사명"));
-      e.applyTd(Cell.of(2, 1, content.data10()));
+      e.applyTd(Cell.of(2, 1, content.data10(), CustomStyle.style1()));
       e.applyTh(Cell.of(1, 1, "해외 발매 가능 지역"));
-      e.applyTd(Cell.of(1, 1, null));
+      e.applyTd(Cell.of(1, 1, null, CustomStyle.style1()));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "영문 아티스트명"));
-      e.applyTd(Cell.of(2, 1, "Apink, Whee In, HUI"));
+      e.applyTd(Cell.of(2, 1, "Apink, Whee In, HUI", CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "영문 기획사명"));
-      e.applyTd(Cell.of(2, 1, null));
+      e.applyTd(Cell.of(2, 1, null, CustomStyle.style1()));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "앨범명"));
-      e.applyTd(Cell.of(2, 1, content.data4()));
+      e.applyTd(Cell.of(2, 1, content.data4(), CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "앨범 코드"));
-      e.applyTd(Cell.of(2, 1, content.data7()));
+      e.applyTd(Cell.of(2, 1, content.data7(), CustomStyle.style1()));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "영문 앨범명"));
-      e.applyTd(Cell.of(2, 1, content.data4()));
+      e.applyTd(Cell.of(2, 1, content.data4(), CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "UPC"));
-      e.applyTd(Cell.of(2, 1, "8800000000000"));
+      e.applyTd(Cell.of(2, 1, "8800000000000", CustomStyle.style1()));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "앨범 장르"));
-      e.applyTd(Cell.of(2, 1, content.data8()));
+      e.applyTd(Cell.of(2, 1, content.data8(), CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "앨범 타입"));
-      e.applyTd(Cell.of(2, 1, content.data6()));
+      e.applyTd(Cell.of(2, 1, content.data6(), CustomStyle.style1()));
       e.lineWrap();
 
+      e.rowHeight(ALBUM_ROW_HEIGHT);
       e.applyTh(Cell.of(2, 1, "뮤직비디오"));
       e.applyTd(
           Cell.of(
               2,
               1,
-              videos.stream().filter(v -> v.videoType() == Video.VideoType.RELEASE_MV).count()));
+              videos.stream().filter(v -> v.videoType() == Video.VideoType.RELEASE_MV).count(),
+              CustomStyle.style1()));
       e.applyTh(Cell.of(3, 1, "티저"));
       e.applyTd(
           Cell.of(
-              2, 1, videos.stream().filter(v -> v.videoType() == Video.VideoType.TEASER).count()));
+              2,
+              1,
+              videos.stream().filter(v -> v.videoType() == Video.VideoType.TEASER).count(),
+              CustomStyle.style1()));
       e.lineWrap();
       e.lineWrap();
 
@@ -284,6 +325,7 @@ public class CreateExcelService {
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "곡 정보"));
       e.lineWrap();
 
+      e.rowHeight(29.25); // 곡 정보 필드명 (문서 29.3)
       e.applyTh(Cell.of(1, 1, "장르 중분류", CustomStyle.style7()));
       e.applyTh(Cell.of(1, 1, "장르", CustomStyle.style7()));
       e.applyTh(Cell.of(1, 1, "아티스트명", CustomStyle.style7()));
@@ -413,8 +455,13 @@ public class CreateExcelService {
   }
 
   public Workbook createWorkbook(OutputStream os) {
+    return createWorkbook(os, ExcelTable.BaseFont.MALGUN_GOTHIC_10);
+  }
+
+  /** 기본 글꼴(표준 스타일)은 열 너비의 단위가 되므로, 서식 기준 파일과 동일하게 지정 */
+  public Workbook createWorkbook(OutputStream os, ExcelTable.BaseFont baseFont) {
     Workbook workbook = new Workbook(os, "fastexcel-example", "1.0");
-    workbook.setGlobalDefaultFont("Malgun Gothic", 10);
+    workbook.setGlobalDefaultFont(baseFont.fontName(), baseFont.fontSize());
     return workbook;
   }
 }

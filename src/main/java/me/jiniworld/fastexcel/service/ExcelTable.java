@@ -15,8 +15,9 @@ public class ExcelTable {
   /**
    * 테이블 레이아웃 설정
    *
-   * @param columnWidth 열 너비 (파일 저장값. 엑셀 [열 너비] 창 기준 값은 {@link #excelWidth(double)} 로 변환)
+   * @param columnWidth 열 너비 (파일 저장값. 엑셀 [열 너비] 창 기준 값은 {@link BaseFont#width(double)} 로 변환)
    * @param marginColumnWidth 왼쪽 여백 열(A열) 너비. null 이면 여백 열 없이 A열부터 테이블 시작
+   * @param columnWidths 특정 열 너비 (key: 엑셀 열 이름. 예: "F")
    * @param defaultRowHeight 기본 행 높이 (pt). null 이면 엑셀 기본값 사용
    * @param fontName 셀 글꼴. null 이면 통합 문서 기본 글꼴 사용
    * @param fontSize 기본 글꼴 크기
@@ -26,6 +27,7 @@ public class ExcelTable {
   public record Layout(
       double columnWidth,
       Double marginColumnWidth,
+      Map<String, Double> columnWidths,
       Double defaultRowHeight,
       String fontName,
       Integer fontSize,
@@ -41,15 +43,39 @@ public class ExcelTable {
   }
 
   /**
-   * 엑셀 [열 너비] 창에 표시되는 값 → 파일 저장값 변환.
+   * 통합 문서 기본 글꼴 (표준 스타일).
    *
-   * <p>엑셀 열 너비의 단위는 통합 문서 기본 글꼴(표준 스타일)의 숫자 한 자 너비이고, 화면에는 셀 안쪽 여백을 뺀 값이 표시된다. 파일에는 여백을 포함한 값이
-   * 저장되므로 그만큼 더해준다. (기본 글꼴 Malgun Gothic 10 기준. MCPC-476 참조 파일에서 10.07 → 10.6640625, 1.07 →
-   * 1.6640625 로 저장됨을 확인)
+   * <p>엑셀 열 너비의 단위는 기본 글꼴의 숫자 한 자 너비이고, [열 너비] 창에는 셀 안쪽 여백을 뺀 값이 표시된다. 파일에는 여백을 포함한 값이 저장되므로 {@link
+   * #width(double)} 로 변환하여 사용한다. (padding 은 MCPC-476 참조 파일에서 확인한 값)
    */
-  public static double excelWidth(double displayWidth) {
-    final double padding = 0.5940625;
-    return displayWidth + padding;
+  public enum BaseFont {
+    /** 발매 공지 수정 후.xlsx : 10.07 → 10.6640625, 1.07 → 1.6640625 */
+    MALGUN_GOTHIC_10("Malgun Gothic", 10, 0.5940625),
+    /** 트랙리스트_예시.xlsx : 15 → 15.6640625, 6 → 6.6640625 */
+    CALIBRI_11("Calibri", 11, 0.6640625);
+
+    private final String fontName;
+    private final double fontSize;
+    private final double padding;
+
+    BaseFont(String fontName, double fontSize, double padding) {
+      this.fontName = fontName;
+      this.fontSize = fontSize;
+      this.padding = padding;
+    }
+
+    public String fontName() {
+      return fontName;
+    }
+
+    public double fontSize() {
+      return fontSize;
+    }
+
+    /** 엑셀 [열 너비] 창에 표시되는 값 → 파일 저장값 */
+    public double width(double displayWidth) {
+      return displayWidth + padding;
+    }
   }
 
   private final Worksheet ws;
@@ -85,6 +111,18 @@ public class ExcelTable {
     for (int i = startCol; i < startCol + totalColSize; i++) {
       ws.width(i, layout.columnWidth());
     }
+    if (layout.columnWidths() != null) {
+      layout.columnWidths().forEach((column, width) -> ws.width(columnIndex(column), width));
+    }
+  }
+
+  /** 엑셀 열 이름 → 0부터 시작하는 col index (예: "A" → 0, "AA" → 26) */
+  private static int columnIndex(String column) {
+    int index = 0;
+    for (char c : column.toUpperCase().toCharArray()) {
+      index = index * 26 + (c - 'A' + 1);
+    }
+    return index - 1;
   }
 
   public void applyTh(Cell cell) {
@@ -229,6 +267,14 @@ public class ExcelTable {
 
   /** 다음 row 로 이동 (위쪽 row 에서 병합되어 내려온 col 은 다음 셀 배치 시 건너뜀) */
   public void lineWrap() {
+    // 셀 없이 넘어가는 빈 row 에도 기본 행 높이 적용
+    if (layout.defaultRowHeight() != null && !rowHeights.containsKey(top)) {
+      setRowHeight(top, layout.defaultRowHeight());
+    }
+    // fastexcel 은 셀이 없는 row 는 파일에 기록하지 않아 행 높이가 누락되므로, 빈 셀(서식만)을 하나 생성
+    if (rowHeights.containsKey(top) && !occupied.containsKey(top)) {
+      ws.style(top, 0).set();
+    }
     top++;
     left = startCol;
     bottom = top;
