@@ -20,7 +20,7 @@ public class CreateExcelService {
     List<Track> tracks = Track.samples();
     List<Video> videos = Video.samples();
     try (OutputStream os = new FileOutputStream("output1.xlsx");
-        Workbook workbook = createWorkbook(os, "Tahoma", 9);
+        Workbook workbook = createWorkbook(os);
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 10;
       final double NOTICE_ROW_HEIGHT = 36;
@@ -35,6 +35,7 @@ public class CreateExcelService {
                   .columnWidth(ExcelTable.excelWidth(10.07))
                   .marginColumnWidth(ExcelTable.excelWidth(1.07))
                   .defaultRowHeight(18.0)
+                  .fontName("Tahoma")
                   .fontSize(9)
                   .indentLeftAligned(true)
                   .build());
@@ -46,7 +47,7 @@ public class CreateExcelService {
       e.applyTd(Cell.of(4, 1, content.data1()));
       e.applyTh(Cell.of(1, 1, "발매일"));
       e.applyTd(Cell.of(3, 1, content.data2()));
-      e.applyTd(Cell.of(1, 1, content.data3()));
+      e.applyTd(Cell.of(1, 1, content.data3(), CustomStyle.style1()));
 
       e.applyTh(Cell.of(1, 1, "앨범명"));
       e.applyTd(Cell.of(TOTAL_COL_SIZE - 1, 1, content.data4()));
@@ -74,7 +75,8 @@ public class CreateExcelService {
           Cell.of(
               1,
               1,
-              videos.stream().filter(v -> Video.VideoType.RELEASE_MV == v.videoType()).count()));
+              videos.stream().filter(v -> Video.VideoType.RELEASE_MV == v.videoType()).count(),
+              CustomStyle.style1()));
 
       e.applyTh(Cell.of(1, 1, "기획사"));
       e.applyTd(Cell.of(4, 1, content.data10()));
@@ -411,12 +413,8 @@ public class CreateExcelService {
   }
 
   public Workbook createWorkbook(OutputStream os) {
-    return createWorkbook(os, "Malgun Gothic", 10);
-  }
-
-  public Workbook createWorkbook(OutputStream os, String fontName, double fontSize) {
     Workbook workbook = new Workbook(os, "fastexcel-example", "1.0");
-    workbook.setGlobalDefaultFont(fontName, fontSize);
+    workbook.setGlobalDefaultFont("Malgun Gothic", 10);
     return workbook;
   }
 }

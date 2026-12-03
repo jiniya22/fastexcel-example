@@ -18,6 +18,7 @@ public class ExcelTable {
    * @param columnWidth 열 너비 (파일 저장값. 엑셀 [열 너비] 창 기준 값은 {@link #excelWidth(double)} 로 변환)
    * @param marginColumnWidth 왼쪽 여백 열(A열) 너비. null 이면 여백 열 없이 A열부터 테이블 시작
    * @param defaultRowHeight 기본 행 높이 (pt). null 이면 엑셀 기본값 사용
+   * @param fontName 셀 글꼴. null 이면 통합 문서 기본 글꼴 사용
    * @param fontSize 기본 글꼴 크기
    * @param indentLeftAligned 왼쪽 정렬 셀 1번 들여쓰기 여부 ({@link CustomStyle#noIndent()} 셀은 제외)
    */
@@ -26,6 +27,7 @@ public class ExcelTable {
       double columnWidth,
       Double marginColumnWidth,
       Double defaultRowHeight,
+      String fontName,
       Integer fontSize,
       boolean indentLeftAligned) {
 
@@ -41,14 +43,13 @@ public class ExcelTable {
   /**
    * 엑셀 [열 너비] 창에 표시되는 값 → 파일 저장값 변환.
    *
-   * <p>엑셀 화면의 열 너비는 셀 안쪽 여백(5px)을 뺀 값이고, 파일에는 여백을 포함한 값이 저장된다. 기본 글꼴의 숫자 너비(MDW)를 7px(Tahoma 9 /
-   * Calibri 11 기준)로 가정한다.
+   * <p>엑셀 열 너비의 단위는 통합 문서 기본 글꼴(표준 스타일)의 숫자 한 자 너비이고, 화면에는 셀 안쪽 여백을 뺀 값이 표시된다. 파일에는 여백을 포함한 값이
+   * 저장되므로 그만큼 더해준다. (기본 글꼴 Malgun Gothic 10 기준. MCPC-476 참조 파일에서 10.07 → 10.6640625, 1.07 →
+   * 1.6640625 로 저장됨을 확인)
    */
   public static double excelWidth(double displayWidth) {
-    final int maxDigitWidth = 7;
-    final int padding = 5;
-    double pixels = Math.round(displayWidth * maxDigitWidth) + padding;
-    return Math.floor(pixels / maxDigitWidth * 256) / 256;
+    final double padding = 0.5940625;
+    return displayWidth + padding;
   }
 
   private final Worksheet ws;
@@ -195,6 +196,9 @@ public class ExcelTable {
             .horizontalAlignment("left")
             .verticalAlignment(CustomStyle.DEFAULT_ALIGNMENT)
             .merge();
+    if (layout.fontName() != null) {
+      result.fontName(layout.fontName());
+    }
     if (Cell.CellType.NUMERIC == cell.cellType()) {
       ws.value(top, left, Long.parseLong(cell.value()));
     } else {
