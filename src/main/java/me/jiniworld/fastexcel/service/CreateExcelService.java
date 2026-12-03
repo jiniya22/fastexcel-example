@@ -15,6 +15,22 @@ import org.springframework.stereotype.Service;
 @Service
 public class CreateExcelService {
 
+  /** 발매 공지 서식 (MCPC-476) 타이틀 행 높이 */
+  private static final double RELEASE_LETTER_TITLE_ROW_HEIGHT = 42;
+
+  /** 발매 공지 서식 (MCPC-476) : 열 너비 10.07 / A열 1.07, 기본 행 높이 18, Tahoma 9, 왼쪽 정렬 셀 들여쓰기 */
+  private static ExcelTable.Layout releaseLetterLayout() {
+    final ExcelTable.BaseFont baseFont = ExcelTable.BaseFont.MALGUN_GOTHIC_10;
+    return ExcelTable.Layout.builder()
+        .columnWidth(baseFont.width(10.07))
+        .marginColumnWidth(baseFont.width(1.07))
+        .defaultRowHeight(18.0)
+        .fontName("Tahoma")
+        .fontSize(9)
+        .indentLeftAligned(true)
+        .build();
+  }
+
   /** mcp-mds-scheduler AlbumReleaseLetterServiceImpl 양식 */
   public void createExcel1() {
     Content content = Content.sample();
@@ -27,20 +43,8 @@ public class CreateExcelService {
       final double NOTICE_ROW_HEIGHT = 36;
 
       ws.setZoom(85);
-      ExcelTable e =
-          new ExcelTable(
-              ws,
-              TOTAL_COL_SIZE,
-              true,
-              ExcelTable.Layout.builder()
-                  .columnWidth(ExcelTable.BaseFont.MALGUN_GOTHIC_10.width(10.07))
-                  .marginColumnWidth(ExcelTable.BaseFont.MALGUN_GOTHIC_10.width(1.07))
-                  .defaultRowHeight(18.0)
-                  .fontName("Tahoma")
-                  .fontSize(9)
-                  .indentLeftAligned(true)
-                  .build());
-      e.rowHeight(42);
+      ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, true, releaseLetterLayout());
+      e.rowHeight(RELEASE_LETTER_TITLE_ROW_HEIGHT);
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Dreamus Release Letter", CustomStyle.style6(18)));
 
       // 앨범 정보
@@ -388,7 +392,8 @@ public class CreateExcelService {
         Worksheet ws = workbook.newWorksheet("Sheet1")) {
       final int TOTAL_COL_SIZE = 8;
       ws.setZoom(85);
-      ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, 12, true);
+      ExcelTable e = new ExcelTable(ws, TOTAL_COL_SIZE, true, releaseLetterLayout());
+      e.rowHeight(RELEASE_LETTER_TITLE_ROW_HEIGHT);
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, "Title", CustomStyle.style6(18)));
 
       e.applyTh(Cell.of(1, 1, title.title1()));
@@ -440,12 +445,11 @@ public class CreateExcelService {
 
       e.applyTh(Cell.of(TOTAL_COL_SIZE, 1, title.title18()));
 
-      e.applyTd(Cell.of(1, 1, title.title19()));
+      e.applyTd(Cell.of(1, 2, "공지/자료", CustomStyle.style1()));
       e.applyTd(Cell.of(2, 1, null));
       e.applyTd(Cell.of(3, 1, null));
       e.applyTd(Cell.of(2, 1, null));
 
-      e.applyTd(Cell.of(1, 1, title.title20()));
       e.applyTd(Cell.of(2, 1, null));
       e.applyTd(Cell.of(3, 1, null));
       e.applyTd(Cell.of(2, 1, null));
